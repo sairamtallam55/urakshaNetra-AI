@@ -1,7 +1,7 @@
-import { inspectUrlSafely, type ExtractedUrlInfo } from '../security/sanitizer';
-import { callMcpTool } from '../mcp/mcpClient';
-import type { ThreatIntelResult } from '../tools/threatIntel';
-import type { ScoringSignal } from '../scoring/riskEngine';
+import { inspectUrlSafely, type ExtractedUrlInfo } from '../security/sanitizer.ts';
+import { callMcpTool } from '../mcp/mcpClient.ts';
+import type { ThreatIntelResult } from '../tools/threatIntel.ts';
+import type { ScoringSignal } from '../scoring/riskEngine.ts';
 
 export interface UrlAgentOutput {
   urlAnalysis: ExtractedUrlInfo[];

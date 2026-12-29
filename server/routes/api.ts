@@ -3,14 +3,14 @@ import { z } from 'zod';
 import fs from 'node:fs';
 import path from 'node:path';
 import JSZip from 'jszip';
-import { runInvestigationPipeline } from '../orchestrator/orchestrator';
-import { isGeminiConfigured, getGeminiClient, TEXT_MODEL } from '../gemini';
-import { isSafeBrowsingConfigured, isVirusTotalConfigured } from '../tools/threatIntel';
-import { callMcpTool, getMcpStatus } from '../mcp/mcpClient';
-import { MCP_APPROVED_TOOLS, MCP_IMPLEMENTED_TOOL_NAMES } from '../mcp/mcpServer';
-import { INITIAL_KNOWLEDGE_BASE, retrieveSecurityGuidance } from '../rag/knowledgeBase';
-import { inspectUrlSafely, wrapUntrustedContent } from '../security/sanitizer';
-import { runLocalEvaluationSuite } from '../tests/evaluation';
+import { runInvestigationPipeline } from '../orchestrator/orchestrator.ts';
+import { isGeminiConfigured, getGeminiClient, TEXT_MODEL } from '../gemini.ts';
+import { isSafeBrowsingConfigured, isVirusTotalConfigured } from '../tools/threatIntel.ts';
+import { callMcpTool, getMcpStatus } from '../mcp/mcpClient.ts';
+import { MCP_APPROVED_TOOLS, MCP_IMPLEMENTED_TOOL_NAMES } from '../mcp/mcpServer.ts';
+import { INITIAL_KNOWLEDGE_BASE, retrieveSecurityGuidance } from '../rag/knowledgeBase.ts';
+import { inspectUrlSafely, wrapUntrustedContent } from '../security/sanitizer.ts';
+import { runLocalEvaluationSuite } from '../tests/evaluation.ts';
 
 const router = Router();
 

@@ -4,21 +4,21 @@ import {
   maskSensitiveData,
   sanitizeControlChars,
   type ExtractedUrlInfo,
-} from '../security/sanitizer';
+} from '../security/sanitizer.ts';
 import {
   calculateRiskScore,
   type RiskLevel,
   type ScamDnaProfile,
   type ScoringSignal,
-} from '../scoring/riskEngine';
-import { runTextAnalysisAgent } from '../agents/textAnalysisAgent';
-import { runUrlIntelligenceAgent } from '../agents/urlIntelligenceAgent';
-import { runSenderIdentityAgent, type SenderAnalysisResult } from '../agents/senderIdentityAgent';
-import { runSafetyAdvisorAgent } from '../agents/safetyAdvisorAgent';
-import { runReviewVerificationAgent } from '../agents/reviewVerificationAgent';
-import { isGeminiConfigured } from '../gemini';
-import { isSafeBrowsingConfigured, isVirusTotalConfigured, type ThreatIntelResult } from '../tools/threatIntel';
-import type { RetrievedGuidance } from '../rag/knowledgeBase';
+} from '../scoring/riskEngine.ts';
+import { runTextAnalysisAgent } from '../agents/textAnalysisAgent.ts';
+import { runUrlIntelligenceAgent } from '../agents/urlIntelligenceAgent.ts';
+import { runSenderIdentityAgent, type SenderAnalysisResult } from '../agents/senderIdentityAgent.ts';
+import { runSafetyAdvisorAgent } from '../agents/safetyAdvisorAgent.ts';
+import { runReviewVerificationAgent } from '../agents/reviewVerificationAgent.ts';
+import { isGeminiConfigured } from '../gemini.ts';
+import { isSafeBrowsingConfigured, isVirusTotalConfigured, type ThreatIntelResult } from '../tools/threatIntel.ts';
+import type { RetrievedGuidance } from '../rag/knowledgeBase.ts';
 
 export interface AgentTraceEntry {
   agentName: string;

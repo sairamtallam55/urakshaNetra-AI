@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateRiskScore, classifyRiskLevel, computeHeuristicScamDna } from './riskEngine';
+import { calculateRiskScore, classifyRiskLevel, computeHeuristicScamDna } from './riskEngine.ts';
 
 test('classifyRiskLevel maps thresholds accurately', () => {
   assert.equal(classifyRiskLevel(0), 'Low');

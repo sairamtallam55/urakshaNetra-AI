@@ -1,4 +1,4 @@
-import { EMBEDDING_MODEL, getGeminiClient, isGeminiConfigured } from '../gemini';
+import { EMBEDDING_MODEL, getGeminiClient, isGeminiConfigured } from '../gemini.ts';
 
 export interface KnowledgeChunk {
   id: string;

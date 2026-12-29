@@ -1,5 +1,5 @@
-import { extractSenderDetails } from '../security/sanitizer';
-import type { ScoringSignal } from '../scoring/riskEngine';
+import { extractSenderDetails } from '../security/sanitizer.ts';
+import type { ScoringSignal } from '../scoring/riskEngine.ts';
 
 export interface SenderAnalysisResult {
   emails: string[];

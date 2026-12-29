@@ -9,9 +9,9 @@ import {
   MCP_IMPLEMENTED_TOOL_NAMES,
   MCP_SERVER_NAME,
   MCP_SERVER_VERSION,
-} from './mcpServer';
-import { isGeminiConfigured } from '../gemini';
-import { isSafeBrowsingConfigured, isVirusTotalConfigured } from '../tools/threatIntel';
+} from './mcpServer.ts';
+import { isGeminiConfigured } from '../gemini.ts';
+import { isSafeBrowsingConfigured, isVirusTotalConfigured } from '../tools/threatIntel.ts';
 
 interface McpSessionEntry {
   server: McpServer;

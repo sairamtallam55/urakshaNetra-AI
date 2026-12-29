@@ -6,7 +6,7 @@ import {
   inspectUrlSafely,
   maskSensitiveData,
   wrapUntrustedContent,
-} from './sanitizer';
+} from './sanitizer.ts';
 
 test('maskSensitiveData redacts OTP, card, PAN, and phone numbers', () => {
   const input = 'Your OTP is 482910. Card 4111 2222 3333 4444. PAN ABCDE1234F. Call 9876543210.';

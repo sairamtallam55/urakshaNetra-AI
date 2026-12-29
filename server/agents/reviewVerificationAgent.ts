@@ -1,4 +1,4 @@
-import type { RiskAssessmentResult } from '../scoring/riskEngine';
+import type { RiskAssessmentResult } from '../scoring/riskEngine.ts';
 
 export interface ReviewAgentOutput {
   passedConsistencyCheck: boolean;

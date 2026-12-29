@@ -1,7 +1,7 @@
-import { runLocalTextAnalysis } from '../agents/textAnalysisAgent';
-import { runSenderIdentityAgent } from '../agents/senderIdentityAgent';
-import { calculateRiskScore, type ScoringSignal } from '../scoring/riskEngine';
-import { extractUrls, inspectUrlSafely } from '../security/sanitizer';
+import { runLocalTextAnalysis } from '../agents/textAnalysisAgent.ts';
+import { runSenderIdentityAgent } from '../agents/senderIdentityAgent.ts';
+import { calculateRiskScore, type ScoringSignal } from '../scoring/riskEngine.ts';
+import { extractUrls, inspectUrlSafely } from '../security/sanitizer.ts';
 
 export interface EvaluationCase {
   id: string;

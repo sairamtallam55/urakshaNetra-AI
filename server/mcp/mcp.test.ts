@@ -9,10 +9,10 @@ import {
   createSurakshaMcpServer,
   MCP_APPROVED_TOOLS,
   MCP_IMPLEMENTED_TOOL_NAMES,
-} from './mcpServer';
-import { closeAllMcpSessions, createMcpHttpRouter } from './httpRouter';
-import { callMcpTool, getMcpStatus } from './mcpClient';
-import apiRouter from '../routes/api';
+} from './mcpServer.ts';
+import { closeAllMcpSessions, createMcpHttpRouter } from './httpRouter.ts';
+import { callMcpTool, getMcpStatus } from './mcpClient.ts';
+import apiRouter from '../routes/api.ts';
 
 describe('SurakshaNetra MCP Server & Streamable HTTP Transport', () => {
   let httpServer: Server;

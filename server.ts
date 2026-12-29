@@ -2,8 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
-import apiRouter from './server/routes/api';
-import { closeAllMcpSessions, createMcpHttpRouter } from './server/mcp/httpRouter';
+import apiRouter from './server/routes/api.ts';
+import { closeAllMcpSessions, createMcpHttpRouter } from './server/mcp/httpRouter.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';

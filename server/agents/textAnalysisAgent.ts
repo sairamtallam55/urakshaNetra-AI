@@ -1,7 +1,7 @@
-import { isGeminiConfigured, runStructuredInteraction } from '../gemini';
-import { wrapUntrustedContent } from '../security/sanitizer';
-import type { ScoringSignal, ScamDnaProfile } from '../scoring/riskEngine';
-import { computeHeuristicScamDna } from '../scoring/riskEngine';
+import { isGeminiConfigured, runStructuredInteraction } from '../gemini.ts';
+import { wrapUntrustedContent } from '../security/sanitizer.ts';
+import type { ScoringSignal, ScamDnaProfile } from '../scoring/riskEngine.ts';
+import { computeHeuristicScamDna } from '../scoring/riskEngine.ts';
 
 export interface TextAgentOutput {
   signals: ScoringSignal[];

@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { checkGoogleSafeBrowsing, checkVirusTotalUrl } from '../tools/threatIntel';
-import { retrieveSecurityGuidance } from '../rag/knowledgeBase';
-import { inspectUrlSafely } from '../security/sanitizer';
+import { checkGoogleSafeBrowsing, checkVirusTotalUrl } from '../tools/threatIntel.ts';
+import { retrieveSecurityGuidance } from '../rag/knowledgeBase.ts';
+import { inspectUrlSafely } from '../security/sanitizer.ts';
 
 export const MCP_SERVER_NAME = 'surakshanetra-mcp-server';
 export const MCP_SERVER_VERSION = '1.0.0';

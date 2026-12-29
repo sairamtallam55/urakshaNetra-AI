@@ -5,7 +5,7 @@ import {
   createSurakshaMcpServer,
   MCP_IMPLEMENTED_TOOL_NAMES,
   type McpImplementedToolName,
-} from './mcpServer';
+} from './mcpServer.ts';
 
 export interface McpToolCallResult {
   toolName: string;

@@ -1,7 +1,7 @@
-import { callMcpTool } from '../mcp/mcpClient';
-import { isGeminiConfigured, runStructuredInteraction } from '../gemini';
-import type { RetrievedGuidance } from '../rag/knowledgeBase';
-import type { RiskAssessmentResult } from '../scoring/riskEngine';
+import { callMcpTool } from '../mcp/mcpClient.ts';
+import { isGeminiConfigured, runStructuredInteraction } from '../gemini.ts';
+import type { RetrievedGuidance } from '../rag/knowledgeBase.ts';
+import type { RiskAssessmentResult } from '../scoring/riskEngine.ts';
 
 export interface SafetyAdvisorOutput {
   explanation: string;
