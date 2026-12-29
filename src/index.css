@@ -1,0 +1,291 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-aqua-primary: #16CFC2;
+  --color-aqua-secondary: #DDF9F7;
+  --color-navy-deep: #102A35;
+  --color-sn-success: #16A879;
+  --color-sn-warning: #E6A23C;
+  --color-sn-danger: #E34F64;
+}
+
+:root {
+  color-scheme: light;
+  --sn-bg: #F7FBFC;
+  --sn-surface: #FFFFFF;
+  --sn-surface-2: #EFF6F8;
+  --sn-aqua: #16CFC2;
+  --sn-aqua-soft: #DDF9F7;
+  --sn-navy: #102A35;
+  --sn-text: #172F3A;
+  --sn-muted: #586F78;
+  --sn-border: #E2ECEF;
+  --sn-success: #16A879;
+  --sn-warning: #E6A23C;
+  --sn-danger: #E34F64;
+}
+
+.dark {
+  color-scheme: dark;
+  --sn-bg: #0B1720;
+  --sn-surface: #132630;
+  --sn-surface-2: #19313E;
+  --sn-aqua: #16CFC2;
+  --sn-aqua-soft: rgba(22, 207, 194, 0.14);
+  --sn-navy: #102A35;
+  --sn-text: #EAF6F7;
+  --sn-muted: #8FAAB3;
+  --sn-border: #25414A;
+  --sn-success: #22C58F;
+  --sn-warning: #F0B44C;
+  --sn-danger: #F0687C;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  background-color: var(--sn-bg);
+  color: var(--sn-text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary CTA subtle aqua glow + press feedback */
+.sn-btn-primary {
+  background-color: #16CFC2;
+  color: #0B1E26;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms ease;
+  box-shadow: 0 6px 20px -6px rgba(22, 207, 194, 0.52);
+}
+
+.sn-btn-primary:hover:not(:disabled) {
+  background-color: #13BDB1;
+  box-shadow: 0 10px 26px -6px rgba(22, 207, 194, 0.68);
+  transform: translateY(-1px);
+}
+
+.sn-btn-primary:active:not(:disabled) {
+  transform: scale(0.985) translateY(0);
+}
+
+.sn-btn-navy {
+  background-color: #102A35;
+  color: #EAF6F7;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms ease;
+}
+
+.dark .sn-btn-navy {
+  background-color: #16CFC2;
+  color: #0B1720;
+  box-shadow: 0 6px 20px -6px rgba(22, 207, 194, 0.45);
+}
+
+.sn-btn-navy:hover:not(:disabled) {
+  opacity: 0.94;
+  transform: translateY(-1px);
+}
+
+.sn-btn-navy:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Subtle card hover elevation (compositor-only) */
+.sn-card-hover {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease;
+}
+
+.sn-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22, 207, 194, 0.55);
+  box-shadow: 0 14px 32px -18px rgba(16, 42, 53, 0.16);
+}
+
+.dark .sn-card-hover:hover {
+  box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes snFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sn-in {
+  animation: snFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes snFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes snFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+.animate-sn-float {
+  animation: snFloat 5.6s ease-in-out infinite;
+}
+
+.animate-sn-float-slow {
+  animation: snFloatSlow 6.8s ease-in-out infinite;
+}
+
+@keyframes snScanSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.animate-sn-scan {
+  animation: snScanSweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes snSkeleton {
+  0% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+
+.animate-sn-skeleton {
+  animation: snSkeleton 1.5s ease-in-out infinite;
+}
+
+@keyframes snModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-sn-modal {
+  animation: snModalIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Scroll-reveal utility driven by IntersectionObserver */
+.sn-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sn-reveal.sn-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle aqua ambient hero backdrop */
+.sn-hero-wash {
+  background: radial-gradient(
+      680px circle at 82% 18%,
+      rgba(22, 207, 194, 0.14),
+      transparent 62%
+    ),
+    radial-gradient(
+      520px circle at 12% 72%,
+      rgba(221, 249, 247, 0.85),
+      transparent 65%
+    );
+}
+
+.dark .sn-hero-wash {
+  background: radial-gradient(
+      680px circle at 82% 18%,
+      rgba(22, 207, 194, 0.16),
+      transparent 60%
+    ),
+    radial-gradient(
+      500px circle at 12% 72%,
+      rgba(19, 38, 48, 0.9),
+      transparent 65%
+    );
+}
+
+/* Subtle grid texture for architectural depth */
+.sn-grid-bg {
+  background-image: linear-gradient(to right, rgba(16, 42, 53, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 42, 53, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.dark .sn-grid-bg {
+  background-image: linear-gradient(to right, rgba(22, 207, 194, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 207, 194, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-sn-in,
+  .animate-sn-float,
+  .animate-sn-float-slow,
+  .animate-sn-scan,
+  .animate-sn-skeleton,
+  .animate-sn-modal {
+    animation: none;
+  }
+  .sn-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

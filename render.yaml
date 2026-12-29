@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: surakshanetra-ai
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build && npm run build:server
+    startCommand: npm run start:prod
+    healthCheckPath: /mcp/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_SAFE_BROWSING_API_KEY
+        sync: false
+      - key: VIRUSTOTAL_API_KEY
+        sync: false
+      - key: MCP_ALLOWED_ORIGINS
+        sync: false
+      - key: APP_URL
+        sync: false

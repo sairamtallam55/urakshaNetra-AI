@@ -1,0 +1,375 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all access by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        (request.auth.token.email is string && request.auth.token.email.lower() == 'sairamtallam55@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email is string && exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email.lower())))
+      );
+    }
+
+    function isValidEmailKey(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 200 &&
+        email.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidBoundedStringList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxItems &&
+        (data[key].size() == 0 || data[key][0] is string)
+      );
+    }
+
+    function isValidBoundedMapList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxItems &&
+        (data[key].size() == 0 || data[key][0] is map)
+      );
+    }
+
+    function isValidAdminRecord(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedAt']) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        isValidBoundedString(data.email, 3, 200) &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidAdminEmailRecord(data, emailKey) {
+      return data.keys().hasAll(['email', 'grantedByUid', 'grantedAt']) &&
+        data.keys().hasOnly(['email', 'grantedByUid', 'grantedAt']) &&
+        isValidEmailKey(emailKey) &&
+        data.email == emailKey &&
+        isValidId(data.grantedByUid) &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'email', 'role', 'accountStatus',
+          'preferredTheme', 'preferredLanguage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'role', 'accountStatus',
+          'preferredTheme', 'preferredLanguage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        isValidId(data.uid) &&
+        isValidBoundedString(data.fullName, 1, 120) &&
+        isValidBoundedString(data.email, 3, 200) &&
+        data.role in ['user', 'admin'] &&
+        data.accountStatus in ['active', 'deactivated'] &&
+        data.preferredTheme in ['light', 'dark', 'system'] &&
+        data.preferredLanguage in ['en', 'te', 'hi'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidScan(data, scanId) {
+      return data.keys().hasAll([
+          'scanId', 'userId', 'inputType', 'contentMasked', 'riskLevel',
+          'score', 'confidence', 'reputationStatus', 'explanation', 'language', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'scanId', 'userId', 'inputType', 'contentMasked', 'riskLevel',
+          'score', 'confidence', 'reputationStatus', 'explanation', 'language',
+          'recommendations', 'suspiciousPhrases', 'extractedUrls', 'scamDna',
+          'senderAnalysis', 'urlAnalysis', 'ragSources', 'toolStatuses', 'createdAt'
+        ]) &&
+        data.scanId == scanId &&
+        isValidId(data.scanId) &&
+        isValidId(data.userId) &&
+        data.inputType in ['message', 'email', 'url', 'screenshot'] &&
+        isValidBoundedString(data.contentMasked, 1, 8000) &&
+        data.riskLevel in ['Low', 'Medium', 'High'] &&
+        data.score is int && data.score >= 0 && data.score <= 100 &&
+        data.confidence in ['low', 'medium', 'high'] &&
+        data.reputationStatus in ['confirmed_malicious', 'suspicious_indicator', 'unknown', 'unavailable', 'no_known_threat'] &&
+        isValidBoundedString(data.explanation, 1, 4000) &&
+        data.language in ['en', 'te', 'hi'] &&
+        isValidBoundedStringList(data, 'recommendations', 12) &&
+        isValidBoundedStringList(data, 'suspiciousPhrases', 20) &&
+        isValidBoundedStringList(data, 'extractedUrls', 20) &&
+        (!('scamDna' in data) || data.scamDna is map) &&
+        (!('senderAnalysis' in data) || data.senderAnalysis is map) &&
+        isValidBoundedMapList(data, 'urlAnalysis', 20) &&
+        isValidBoundedMapList(data, 'ragSources', 12) &&
+        (!('toolStatuses' in data) || data.toolStatuses is map) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidScanSignal(data, scanId) {
+      return data.keys().hasAll([
+          'scanId', 'category', 'evidenceClass', 'title', 'detail',
+          'weight', 'confidence', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'scanId', 'category', 'evidenceClass', 'title', 'detail',
+          'weight', 'confidence', 'createdAt'
+        ]) &&
+        data.scanId == scanId &&
+        isValidId(data.scanId) &&
+        data.category in ['reputation', 'credential_request', 'urgency_threat', 'impersonation', 'url_structure', 'prompt_injection', 'general'] &&
+        data.evidenceClass in ['confirmed_malicious', 'suspicious_indicator', 'unknown', 'unavailable'] &&
+        isValidBoundedString(data.title, 1, 160) &&
+        isValidBoundedString(data.detail, 1, 1000) &&
+        data.weight is int && data.weight >= 0 && data.weight <= 100 &&
+        data.confidence in ['low', 'medium', 'high'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAgentLog(data, scanId) {
+      return data.keys().hasAll([
+          'scanId', 'agentName', 'status', 'executionTimeMs', 'summary', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'scanId', 'agentName', 'status', 'executionTimeMs', 'summary', 'toolsCalled', 'createdAt'
+        ]) &&
+        data.scanId == scanId &&
+        isValidId(data.scanId) &&
+        isValidBoundedString(data.agentName, 1, 100) &&
+        data.status in ['completed', 'partial', 'failed', 'skipped'] &&
+        data.executionTimeMs is int && data.executionTimeMs >= 0 && data.executionTimeMs <= 120000 &&
+        isValidBoundedString(data.summary, 1, 800) &&
+        isValidBoundedStringList(data, 'toolsCalled', 10) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['scanId', 'userId', 'feedbackStatus', 'createdAt']) &&
+        data.keys().hasOnly(['scanId', 'userId', 'feedbackStatus', 'note', 'createdAt']) &&
+        isValidId(data.scanId) &&
+        isValidId(data.userId) &&
+        data.feedbackStatus in ['correct', 'incorrect', 'uncertain'] &&
+        isValidOptionalString(data, 'note', 500) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUserId', 'action', 'targetType', 'targetId', 'createdAt']) &&
+        data.keys().hasOnly(['actorUserId', 'action', 'targetType', 'targetId', 'detail', 'createdAt']) &&
+        isValidId(data.actorUserId) &&
+        isValidBoundedString(data.action, 1, 120) &&
+        isValidBoundedString(data.targetType, 1, 80) &&
+        isValidBoundedString(data.targetId, 1, 128) &&
+        isValidOptionalString(data, 'detail', 500) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidKnowledgeDoc(data) {
+      return data.keys().hasAll(['title', 'source', 'category', 'content', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'source', 'url', 'category', 'content', 'updatedAt']) &&
+        isValidBoundedString(data.title, 1, 200) &&
+        isValidBoundedString(data.source, 1, 160) &&
+        isValidOptionalString(data, 'url', 400) &&
+        data.category in ['upi_banking', 'otp_kyc', 'job_scam', 'phishing_links', 'reporting', 'general'] &&
+        isValidBoundedString(data.content, 1, 4000) &&
+        data.updatedAt is timestamp;
+    }
+
+    // Trusted admin registry (by UID)
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminRecord(incoming(), userId) && incoming().grantedAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Trusted admin email allowlist (normalized lowercase email key)
+    match /admin_emails/{emailKey} {
+      allow get: if isVerifiedUser() && isValidEmailKey(emailKey) && (
+        (request.auth.token.email is string && request.auth.token.email.lower() == emailKey) ||
+        isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidEmailKey(emailKey) &&
+        isValidAdminEmailRecord(incoming(), emailKey) &&
+        incoming().grantedByUid == request.auth.uid &&
+        incoming().grantedAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidEmailKey(emailKey) && emailKey != 'sairamtallam55@gmail.com';
+    }
+
+    // Private user profiles (PII isolated)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        isOwner(userId) &&
+        incoming().email == request.auth.token.email &&
+        (incoming().role == 'user' || isAdmin()) &&
+        incoming().accountStatus == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isOwner(userId) &&
+            incoming().email == existing().email &&
+            incoming().role == existing().role &&
+            incoming().accountStatus == existing().accountStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'preferredTheme', 'preferredLanguage', 'updatedAt'
+            ])
+          ) ||
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'accountStatus', 'preferredTheme', 'preferredLanguage', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Scans collection (owner-scoped or admin)
+    match /scans/{scanId} {
+      allow get: if isSignedIn() && isValidId(scanId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(scanId) &&
+        isValidScan(incoming(), scanId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(scanId) && (existing().userId == request.auth.uid || isAdmin());
+
+      // Subcollection: explainable signals (Master Gate checks parent scan)
+      match /signals/{signalId} {
+        allow get: if isSignedIn() && isValidId(scanId) && isValidId(signalId) && (
+          get(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid || isAdmin()
+        );
+        allow list: if isSignedIn() && (
+          get(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid || isAdmin()
+        );
+        allow create: if isVerifiedUser() &&
+          isValidId(scanId) && isValidId(signalId) &&
+          isValidScanSignal(incoming(), scanId) &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/scans/$(scanId)) &&
+          getAfter(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid;
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(scanId) && isValidId(signalId) && (
+          get(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid || isAdmin()
+        );
+      }
+
+      // Subcollection: agent execution logs (Master Gate checks parent scan)
+      match /agent_logs/{logId} {
+        allow get: if isSignedIn() && isValidId(scanId) && isValidId(logId) && (
+          get(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid || isAdmin()
+        );
+        allow list: if isSignedIn() && (
+          get(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid || isAdmin()
+        );
+        allow create: if isVerifiedUser() &&
+          isValidId(scanId) && isValidId(logId) &&
+          isValidAgentLog(incoming(), scanId) &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/scans/$(scanId)) &&
+          getAfter(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid;
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(scanId) && isValidId(logId) && (
+          get(/databases/$(database)/documents/scans/$(scanId)).data.userId == request.auth.uid || isAdmin()
+        );
+      }
+    }
+
+    // User feedback on scan accuracy
+    match /feedback/{feedbackId} {
+      allow get: if isSignedIn() && isValidId(feedbackId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(feedbackId) &&
+        isValidFeedback(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/scans/$(incoming().scanId)) &&
+        get(/databases/$(database)/documents/scans/$(incoming().scanId)).data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(feedbackId);
+    }
+
+    // Immutable admin audit trail
+    match /audit_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().actorUserId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Public curated cybersecurity knowledge base (admin writable)
+    match /knowledge_base/{docId} {
+      allow get, list: if true;
+      allow create: if isAdmin() &&
+        isValidId(docId) &&
+        isValidKnowledgeDoc(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(docId) &&
+        isValidKnowledgeDoc(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'source', 'url', 'category', 'content', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+  }
+}

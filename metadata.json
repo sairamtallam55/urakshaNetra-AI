@@ -1,0 +1,6 @@
+{
+  "name": "SurakshaNetra AI",
+  "description": "Agentic AI-powered scam and phishing detection platform with multi-agent ReAct investigation, explainable risk scoring, Scam DNA, MCP threat intelligence, RAG safety guidance, and Firebase persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

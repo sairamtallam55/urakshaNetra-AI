@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Registry of platform administrators authorized to manage users, view platform analytics, and write audit logs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "AdminEmailRecord": {
+      "title": "AdminEmailRecord",
+      "description": "Allowlist of verified email addresses authorized as platform administrators, keyed by lowercase email.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 200, "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$" },
+        "grantedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "grantedByUid", "grantedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and workspace preferences. Strictly isolated to owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "accountStatus": { "type": "string", "enum": ["active", "deactivated"] },
+        "preferredTheme": { "type": "string", "enum": ["light", "dark", "system"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "te", "hi"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "accountStatus", "preferredTheme", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "Scan": {
+      "title": "Scan",
+      "description": "Privacy-protected phishing investigation record containing masked content, risk score, explanation, Scam DNA summary, and tool statuses.",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inputType": { "type": "string", "enum": ["message", "email", "url", "screenshot"] },
+        "contentMasked": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "riskLevel": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "score": { "type": "integer", "description": "Explainable risk score between 0 and 100." },
+        "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+        "reputationStatus": { "type": "string", "enum": ["confirmed_malicious", "suspicious_indicator", "unknown", "unavailable", "no_known_threat"] },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "language": { "type": "string", "enum": ["en", "te", "hi"] },
+        "recommendations": { "type": "array", "description": "Up to 12 safety recommendations." },
+        "suspiciousPhrases": { "type": "array", "description": "Up to 20 extracted suspicious phrases." },
+        "extractedUrls": { "type": "array", "description": "Up to 20 extracted URLs inspected as text only." },
+        "scamDna": { "type": "object", "description": "8-dimension behavioral Scam DNA scores." },
+        "senderAnalysis": { "type": "object", "description": "Sender identity and impersonation findings." },
+        "urlAnalysis": { "type": "array", "description": "Structural URL findings (never visited)." },
+        "ragSources": { "type": "array", "description": "Retrieved cybersecurity guidance sources." },
+        "toolStatuses": { "type": "object", "description": "Availability status of Gemini, Safe Browsing, VirusTotal, and MCP." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scanId", "userId", "inputType", "contentMasked", "riskLevel", "score", "confidence", "reputationStatus", "explanation", "language", "createdAt"]
+    },
+    "ScanSignal": {
+      "title": "ScanSignal",
+      "description": "Individual explainable risk signal contributing to a scan score.",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["reputation", "credential_request", "urgency_threat", "impersonation", "url_structure", "prompt_injection", "general"] },
+        "evidenceClass": { "type": "string", "enum": ["confirmed_malicious", "suspicious_indicator", "unknown", "unavailable"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "weight": { "type": "integer" },
+        "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scanId", "category", "evidenceClass", "title", "detail", "weight", "confidence", "createdAt"]
+    },
+    "AgentLog": {
+      "title": "AgentLog",
+      "description": "Execution trace record for one specialized AI agent during an investigation.",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["completed", "partial", "failed", "skipped"] },
+        "executionTimeMs": { "type": "integer" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "toolsCalled": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scanId", "agentName", "status", "executionTimeMs", "summary", "createdAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "User detection feedback for model and rule evaluation.",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "feedbackStatus": { "type": "string", "enum": ["correct", "incorrect", "uncertain"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scanId", "userId", "feedbackStatus", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only record of administrative actions and security events.",
+      "type": "object",
+      "properties": {
+        "actorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "detail": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUserId", "action", "targetType", "targetId", "createdAt"]
+    },
+    "KnowledgeDoc": {
+      "title": "KnowledgeDoc",
+      "description": "Curated cybersecurity awareness document chunk sourced from I4C, NCRP, CERT-In, or RBI.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "source": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "url": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["upi_banking", "otp_kyc", "job_scam", "phishing_links", "reporting", "general"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "source", "category", "content", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator lookup registry."
+    },
+    "/admin_emails/{emailKey}": {
+      "schema": { "$ref": "#/entities/AdminEmailRecord" },
+      "description": "Allowlist of verified email addresses granted administrator access."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences."
+    },
+    "/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/Scan" },
+      "description": "Privacy-protected investigation scan documents."
+    },
+    "/scans/{scanId}/signals/{signalId}": {
+      "schema": { "$ref": "#/entities/ScanSignal" },
+      "description": "Explainable detection signals under a parent scan."
+    },
+    "/scans/{scanId}/agent_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AgentLog" },
+      "description": "Specialized agent execution trace entries under a parent scan."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "User-submitted accuracy feedback for scans."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit log records."
+    },
+    "/knowledge_base/{docId}": {
+      "schema": { "$ref": "#/entities/KnowledgeDoc" },
+      "description": "Curated cybersecurity guidance documents for RAG."
+    }
+  }
+}
